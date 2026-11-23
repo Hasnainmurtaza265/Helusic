@@ -1,953 +1,331 @@
 
-import { useEffect, useRef, useState } from "react";
-import "./App.css";
+import { useEffect, useMemo, useState } from 'react';
 
-function App() {
-  // =========================
-  // STATES
-  // =========================
+import Sidebar from './components/Sidebar/Sidebar';
+import Header from './components/Header/Header';
+import Hero from './components/Hero/Hero';
+import SongGrid from './components/SongGrid/SongGrid';
+import Player from './components/Player/Player';
 
-  const [searchQuery, setSearchQuery] = useState("");
+import useMusicPlayer from './hooks/useMusicPlayer';
+
+import {
+  searchSongs,
+  normalizeSong
+} from './services/musicApi';
+
+import {
+  addToList,
+  readStorage,
+  writeStorage
+} from './utils/storage';
+
+import './App.css';
+
+export default function App() {
+  const [query, setQuery] = useState('');
   const [songs, setSongs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
-  const [currentSong, setCurrentSong] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [activeView, setActiveView] = useState('home');
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const [duration, setDuration] = useState(0);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [volume, setVolume] = useState(1);
+  const [favorites, setFavorites] = useState(
+    () => readStorage('helusicFavorites')
+  );
 
-  const audioRef = useRef(null);
+  const [recent, setRecent] = useState(
+    () => readStorage('recentlyPlayed')
+  );
 
-  // =========================
-  // GET SONG IMAGE
-  // =========================
+  const [downloaded, setDownloaded] = useState(
+    () => readStorage('helusicDownloads')
+  );
 
-  const getSongImage = (song) => {
-    return (
-      song?.image?.[2]?.url ||
-      song?.image?.[1]?.url ||
-      song?.image?.[0]?.url ||
-      ""
-    );
-  };
+  const player = useMusicPlayer();
 
-  // =========================
-  // GET ARTIST NAME
-  // =========================
+  // Shuffle songs randomly
+  const shuffleSongs = (list) => {
+    const shuffled = [...list];
 
-  const getArtistName = (song) => {
-    return (
-      song?.artists?.primary
-        ?.map((artist) => artist.name)
-        .join(", ") || "Unknown Artist"
-    );
-  };
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
 
-  // =========================
-  // SEARCH SONGS
-  // =========================
-
-  const searchSongs = async (query = searchQuery) => {
-    if (!query.trim()) {
-      return;
+      [shuffled[i], shuffled[j]] = [
+        shuffled[j],
+        shuffled[i]
+      ];
     }
 
-    try {
-      setLoading(true);
-      setError("");
+    return shuffled;
+  };
 
-      const response = await fetch(
-        `https://saavn.sumit.co/api/search/songs?query=${encodeURIComponent(
-          query
-        )}&page=0&limit=20`
+  // Load songs from JioSaavn API
+  const loadSongs = async (
+    search = 'top hindi songs',
+    randomize = false
+  ) => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const result = await searchSongs(search);
+
+      if (randomize && result.length > 1) {
+        const shuffled = shuffleSongs(result);
+
+        // Avoid same first song
+        if (
+          shuffled[0]?.id === songs[0]?.id &&
+          shuffled.length > 1
+        ) {
+          shuffled.push(shuffled.shift());
+        }
+
+        setSongs(shuffled);
+      } else {
+        setSongs(result);
+      }
+
+      if (!result.length) {
+        setError('No songs found. Try another search.');
+      }
+
+    } catch (err) {
+      setSongs([]);
+
+      setError(
+        err.message || 'Unable to load songs.'
       );
 
-      if (!response.ok) {
-        throw new Error("Search request failed");
-      }
-
-      const result = await response.json();
-
-      console.log("API RESULT:", result);
-
-      if (result.success) {
-        const results = result.data?.results || [];
-
-        setSongs(results);
-
-        if (results.length === 0) {
-          setError("No songs found.");
-        }
-      } else {
-        setSongs([]);
-        setError("No songs found.");
-      }
-    } catch (err) {
-      console.error("Search error:", err);
-
-      setSongs([]);
-      setError("Something went wrong while loading songs.");
     } finally {
       setLoading(false);
     }
   };
 
-  // =========================
-  // LOAD SONGS WHEN WEBSITE OPENS
-  // =========================
-
+  // Initial load - random songs order
   useEffect(() => {
-    searchSongs("a");
+    loadSongs('top hindi songs', true);
   }, []);
 
-  // =========================
-  // PLAY SONG
-  // =========================
-
-  const playSong = (song) => {
-    try {
-      setError("");
-
-      console.log("Selected song:", song);
-
-      const downloadLinks = song?.downloadUrl || [];
-
-      if (
-        !Array.isArray(downloadLinks) ||
-        downloadLinks.length === 0
-      ) {
-        setError("Audio URL not found for this song.");
-        return;
-      }
-
-      // Highest quality URL
-      const lastLink =
-        downloadLinks[downloadLinks.length - 1];
-
-      const audioUrl =
-        typeof lastLink === "string"
-          ? lastLink
-          : lastLink?.url;
-
-      if (!audioUrl) {
-        setError("Audio URL not found for this song.");
-        return;
-      }
-
-      const selectedSong = {
-        ...song,
-
-        title: song.name,
-
-        primaryArtists: getArtistName(song),
-
-        imageUrl: getSongImage(song),
-
-        audioUrl: audioUrl,
-
-        downloadLinks: downloadLinks,
-      };
-
-      console.log("PLAYING:", selectedSong);
-
-      setCurrentSong(selectedSong);
-
-      setCurrentTime(0);
-      setDuration(0);
-
-      setIsPlaying(true);
-
-      saveRecentlyPlayed(selectedSong);
-    } catch (err) {
-      console.error("Play error:", err);
-
-      setError("Unable to play this song.");
-
-      setIsPlaying(false);
-    }
-  };
-
-  // =========================
-  // RECENTLY PLAYED
-  // =========================
-
-  const saveRecentlyPlayed = (song) => {
-    try {
-      const stored =
-        JSON.parse(
-          localStorage.getItem("recentlyPlayed")
-        ) || [];
-
-      const filtered = stored.filter(
-        (item) => item.id !== song.id
-      );
-
-      const updated = [song, ...filtered].slice(0, 10);
-
-      localStorage.setItem(
-        "recentlyPlayed",
-        JSON.stringify(updated)
-      );
-    } catch (err) {
-      console.error(
-        "Recently played error:",
-        err
-      );
-    }
-  };
-
-  // =========================
-  // AUDIO EFFECT
-  // =========================
-
+  // Listen for storage changes
   useEffect(() => {
-    const audio = audioRef.current;
-
-    if (!audio || !currentSong?.audioUrl) {
-      return;
-    }
-
-    audio.pause();
-
-    audio.src = currentSong.audioUrl;
-
-    audio.volume = volume;
-
-    audio.load();
-
-    const startAudio = async () => {
-      try {
-        await audio.play();
-
-        setIsPlaying(true);
-
-        setError("");
-      } catch (err) {
-        console.error(
-          "Audio play error:",
-          err
-        );
-
-        setIsPlaying(false);
-
-        setError(
-          "Audio play nahi ho saka. Dusra song try karo."
-        );
-      }
+    const refresh = () => {
+      setRecent(readStorage('recentlyPlayed'));
     };
 
-    startAudio();
-  }, [currentSong]);
+    window.addEventListener('storage', refresh);
 
-  // =========================
-  // VOLUME SYNC
-  // =========================
+    return () => {
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
 
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = volume;
-    }
-  }, [volume]);
-
-  // =========================
-  // PLAY / PAUSE
-  // =========================
-
-  const togglePlay = () => {
-    const audio = audioRef.current;
-
-    if (!audio || !currentSong) {
-      return;
-    }
-
-    if (isPlaying) {
-      audio.pause();
-
-      setIsPlaying(false);
-    } else {
-      audio
-        .play()
-        .then(() => {
-          setIsPlaying(true);
-          setError("");
-        })
-        .catch((err) => {
-          console.error(
-            "Resume error:",
-            err
-          );
-
-          setIsPlaying(false);
-
-          setError(
-            "Unable to play audio."
-          );
-        });
-    }
-  };
-
-  // =========================
-  // AUDIO EVENTS
-  // =========================
-
-  const handleLoadedMetadata = () => {
-    const audio = audioRef.current;
-
-    if (
-      audio &&
-      isFinite(audio.duration)
-    ) {
-      setDuration(audio.duration);
-    }
-  };
-
-  const handleTimeUpdate = () => {
-    const audio = audioRef.current;
-
-    if (audio) {
-      setCurrentTime(
-        audio.currentTime
-      );
-    }
-  };
-
-  const handleAudioError = () => {
-    console.error(
-      "Audio source error"
+  // Toggle favorite songs
+  const toggleFavorite = (song) => {
+    const exists = favorites.some(
+      (item) => item.id === song.id
     );
 
-    setIsPlaying(false);
+    const next = exists
+      ? favorites.filter(
+          (item) => item.id !== song.id
+        )
+      : [normalizeSong(song), ...favorites];
 
-    setError(
-      "Audio couldn’t be loaded. Please try another song."
-    );
+    setFavorites(next);
+
+    writeStorage('helusicFavorites', next);
   };
 
-  // =========================
-  // PROGRESS BAR
-  // =========================
-
-  const handleProgressChange = (e) => {
-    const value = Number(
-      e.target.value
-    );
-
-    if (audioRef.current) {
-      audioRef.current.currentTime =
-        value;
-
-      setCurrentTime(value);
+  // Get visible songs according to active section
+  const visibleSongs = useMemo(() => {
+    if (activeView === 'favorites') {
+      return favorites;
     }
+
+    if (activeView === 'recent') {
+      return recent;
+    }
+
+    if (activeView === 'downloads') {
+      return downloaded;
+    }
+
+    return songs;
+
+  }, [
+    activeView,
+    favorites,
+    recent,
+    downloaded,
+    songs
+  ]);
+
+  // Section titles
+  const titles = {
+    home: query
+      ? `Search results for “${query}”`
+      : 'Made for your mood',
+
+    favorites: 'Your favorites',
+    recent: 'Recently played',
+    downloads: 'Your downloads'
   };
 
-  // =========================
-  // VOLUME
-  // =========================
+  // Search handler
+  const onSearch = () => {
+    setActiveView('home');
 
-  const handleVolumeChange = (e) => {
-    const value = Number(
-      e.target.value
-    );
-
-    setVolume(value);
-
-    if (audioRef.current) {
-      audioRef.current.volume =
-        value;
-    }
-  };
-
-  // =========================
-  // FORMAT TIME
-  // =========================
-
-  const formatTime = (time) => {
-    if (!time || isNaN(time)) {
-      return "0:00";
-    }
-
-    const minutes = Math.floor(
-      time / 60
-    );
-
-    const seconds = Math.floor(
-      time % 60
-    );
-
-    return `${minutes}:${seconds
-      .toString()
-      .padStart(2, "0")}`;
-  };
-
-  // =========================
-  // NEXT SONG
-  // =========================
-
-  const nextSong = () => {
-    if (
-      !currentSong ||
-      songs.length === 0
-    ) {
-      return;
-    }
-
-    const currentIndex =
-      songs.findIndex(
-        (song) =>
-          song.id === currentSong.id
-      );
-
-    if (currentIndex === -1) {
-      playSong(songs[0]);
-      return;
-    }
-
-    const nextIndex =
-      currentIndex ===
-        songs.length - 1
-        ? 0
-        : currentIndex + 1;
-
-    playSong(
-      songs[nextIndex]
-    );
-  };
-
-  // =========================
-  // PREVIOUS SONG
-  // =========================
-
-  const previousSong = () => {
-    if (
-      !currentSong ||
-      songs.length === 0
-    ) {
-      return;
-    }
-
-    const currentIndex =
-      songs.findIndex(
-        (song) =>
-          song.id === currentSong.id
-      );
-
-    if (currentIndex === -1) {
-      playSong(songs[0]);
-      return;
-    }
-
-    const previousIndex =
-      currentIndex <= 0
-        ? songs.length - 1
-        : currentIndex - 1;
-
-    playSong(
-      songs[previousIndex]
-    );
-  };
-
-  // =========================
-  // SEARCH ON ENTER
-  // =========================
-
-  const handleSearchKeyDown = (e) => {
-    if (e.key === "Enter") {
-      searchSongs();
+    if (query.trim()) {
+      loadSongs(query.trim());
     }
   };
 
-  // =========================
-  // UI
-  // =========================
+  // Download handler
+  const handleDownload = (song) => {
+    const next = addToList(
+      'helusicDownloads',
+      normalizeSong(song)
+    );
+
+    setDownloaded(next);
+  };
 
   return (
-    <div className="app">
+    <div className="app-shell">
 
-      {/* =========================
-          SIDEBAR
-      ========================= */}
+      <Sidebar
+        activeView={activeView}
+        onChange={setActiveView}
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
 
-      <aside className="sidebar">
+      <main className="main-content">
 
-        <h1>
-          {/* Desi<span>Tunes</span> */}
-          <span>Helusic</span>
-        </h1>
+        <Header
+          query={query}
+          setQuery={setQuery}
+          onSearch={onSearch}
+          onMenu={() => setMobileOpen(true)}
+        />
 
-        <nav>
+        {activeView === 'home' && (
+          <Hero
+            song={player.currentSong}
+            isPlaying={player.isPlaying}
+            onToggle={player.togglePlay}
+          />
+        )}
 
-          <a
-            href="#"
-            className="nav-item active"
-          >
-            <i className="fa-solid fa-house"></i>
-            <span>Home</span>
-          </a>
-
-          <a
-            href="#"
-            className="nav-item"
-          >
-            <i className="fa-solid fa-magnifying-glass"></i>
-            <span>Search</span>
-          </a>
-
-          <a
-            href="#"
-            className="nav-item"
-          >
-            <i className="fa-solid fa-fire"></i>
-            <span>Trending</span>
-          </a>
-
-          <a
-            href="#"
-            className="nav-item"
-          >
-            <i className="fa-solid fa-list"></i>
-            <span>Playlists</span>
-          </a>
-
-          <a
-            href="#"
-            className="nav-item"
-          >
-            <i className="fa-regular fa-heart"></i>
-            <span>Favorites</span>
-          </a>
-
-          <a
-            href="#"
-            className="nav-item"
-          >
-            <i className="fa-regular fa-clock"></i>
-            <span>Recently Played</span>
-          </a>
-
-        </nav>
-
-        <div className="playlist-title">
-          <span>PLAYLISTS</span>
-
-          <button>
-            +
-          </button>
-        </div>
-
-        <div className="playlist">
-
-          <div className="playlist-icon">
-            ♥
-          </div>
-
-          <div>
-            <h4>
-              My Favorites
-            </h4>
-
-            <p>
-              128 songs
-            </p>
-          </div>
-
-        </div>
-
-        <div className="playlist">
-
-          <div className="playlist-icon">
-            ♫
-          </div>
-
-          <div>
-            <h4>
-              Chill Vibes
-            </h4>
-
-            <p>
-              50 songs
-            </p>
-          </div>
-
-        </div>
-
-        <div className="playlist">
-
-          <div className="playlist-icon">
-            ⚡
-          </div>
-
-          <div>
-            <h4>
-              Workout Mix
-            </h4>
-
-            <p>
-              30 songs
-            </p>
-          </div>
-
-        </div>
-
-      </aside>
-
-
-      {/* =========================
-          MAIN
-      ========================= */}
-
-      <main className="main">
-
-        {/* TOPBAR */}
-
-        <header className="topbar">
-
-          <div className="search">
-
-            <i className="fa-solid fa-magnifying-glass"></i>
-
-            <input
-              type="text"
-              placeholder="Search songs, artists, albums..."
-              value={searchQuery}
-              onChange={(e) =>
-                setSearchQuery(
-                  e.target.value
-                )
-              }
-              onKeyDown={
-                handleSearchKeyDown
-              }
-            />
-
-            <button
-              className="search-btn"
-              onClick={() =>
-                searchSongs()
-              }
-            >
-              Search
-            </button>
-
-          </div>
-
-          <div className="profile">
-
-            <button>
-              🌙
-            </button>
-
-            <div className="avatar">
-              H
-            </div>
-
-            <span>
-              Hasnain
-            </span>
-
-          </div>
-
-        </header>
-
-
-        {/* ERROR */}
-
-        {error && (
-          <div className="error-message">
-            {error}
+        {player.playerError && (
+          <div className="app-alert" role="status">
+            {player.playerError}
           </div>
         )}
 
+        <section className="music-section">
 
-        {/* =========================
-            HERO
-        ========================= */}
+          <div className="section-heading">
 
-        <section className="hero">
+            <div>
+              <span className="section-kicker">
+                {activeView === 'home'
+                  ? 'EXPLORE'
+                  : 'YOUR COLLECTION'}
+              </span>
 
-          <div className="hero-content">
+              <h2>{titles[activeView]}</h2>
+            </div>
 
-            <p>
-              NOW PLAYING
-            </p>
-
-            <h2>
-              {currentSong
-                ? currentSong.title
-                : "Select a song"}
-            </h2>
-
-            <h3>
-              {currentSong
-                ? currentSong.primaryArtists
-                : "Choose a song to start playing"}
-            </h3>
-
-            <button
-              className="play-btn"
-              onClick={
-                currentSong
-                  ? togglePlay
-                  : undefined
-              }
-            >
-              {isPlaying
-                ? "Ⅱ"
-                : "▶"}
-            </button>
-
-          </div>
-
-          <div className="hero-image">
-
-            <img
-              src={
-                currentSong?.imageUrl || "/og-image.jpeg"
-              }
-
-              alt="Music"
-            />
-
-          </div>
-
-        </section>
-
-
-        {/* =========================
-            SONGS
-        ========================= */}
-
-        <section className="section">
-
-          <div className="section-header">
-
-            <h2>
-              {searchQuery
-                ? `Results for "${searchQuery}"`
-                : "Songs"}
-            </h2>
-
-            <span>
-              See All →
-            </span>
-
-          </div>
-
-
-          <div className="songs">
-
-            {loading ? (
-
-              <div className="loading">
-                Loading songs...
-              </div>
-
-            ) : songs.length > 0 ? (
-
-              songs.map((song) => {
-
-                const image =
-                  getSongImage(song);
-
-                const artist =
-                  getArtistName(song);
-
-                return (
-                  <div
-                    className="song-card"
-                    key={song.id}
-                  >
-
-                    <div className="song-img">
-
-                      <img
-                        src={image}
-                        alt={song.name}
-                      />
-
-                      <button
-                        onClick={() =>
-                          playSong(song)
-                        }
-                      >
-                        ▶
-                      </button>
-
-                    </div>
-
-                    <h3>
-                      {song.name}
-                    </h3>
-
-                    <p>
-                      {artist}
-                    </p>
-
-                  </div>
-                );
-
-              })
-
-            ) : (
-
-              <div className="no-songs">
-                No songs found.
-              </div>
-
+            {activeView === 'home' && (
+              <button
+                className="refresh-button"
+                onClick={() =>
+                  loadSongs(
+                    query.trim() || 'top hindi songs',
+                    true
+                  )
+                }
+                disabled={loading}
+              >
+                {loading
+                  ? 'Loading...'
+                  : 'Discover More ↻'}
+              </button>
             )}
 
           </div>
 
-        </section>
+          <SongGrid
+            songs={visibleSongs}
+            loading={
+              activeView === 'home' && loading
+            }
+            error={
+              activeView === 'home' ? error : ''
+            }
+            currentSong={player.currentSong}
+            favorites={favorites}
+            onPlay={(song) => {
+              player.playSong(song);
 
-      </main>
-
-
-      {/* =========================
-          AUDIO
-      ========================= */}
-
-      <audio
-        ref={audioRef}
-        onLoadedMetadata={
-          handleLoadedMetadata
-        }
-        onTimeUpdate={
-          handleTimeUpdate
-        }
-        onEnded={nextSong}
-        onError={
-          handleAudioError
-        }
-      />
-
-
-      {/* =========================
-          BOTTOM PLAYER
-      ========================= */}
-
-      <div className="player">
-
-        <div className="current-song">
-
-          <div
-            className="mini-img"
-            style={{
-              backgroundImage: `url(${currentSong?.imageUrl ||
-                ""
-                })`,
+              setRecent(
+                readStorage('recentlyPlayed')
+              );
             }}
-          ></div>
-
-          <div>
-
-            <h4>
-              {currentSong?.title ||
-                "No song selected"}
-            </h4>
-
-            <p>
-              {currentSong?.primaryArtists ||
-                "Select a song"}
-            </p>
-
-          </div>
-
-        </div>
-
-
-        <div className="controls">
-
-          <div className="control-buttons">
-
-            <button
-              onClick={
-                previousSong
-              }
-            >
-              ⏮
-            </button>
-
-            <button
-              className="main-play"
-              onClick={
-                currentSong
-                  ? togglePlay
-                  : undefined
-              }
-            >
-              {isPlaying
-                ? "Ⅱ"
-                : "▶"}
-            </button>
-
-            <button
-              onClick={
-                nextSong
-              }
-            >
-              ⏭
-            </button>
-
-          </div>
-
-
-          <div className="progress">
-
-            <span>
-              {formatTime(
-                currentTime
-              )}
-            </span>
-
-            <input
-              type="range"
-              min="0"
-              max={duration || 0}
-              value={currentTime}
-              onChange={
-                handleProgressChange
-              }
-            />
-
-            <span>
-              {formatTime(
-                duration
-              )}
-            </span>
-
-          </div>
-
-        </div>
-
-
-        <div className="volume">
-
-          <span>
-            {volume === 0
-              ? "🔇"
-              : "🔊"}
-          </span>
-
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value={volume}
-            onChange={
-              handleVolumeChange
+            onFavorite={toggleFavorite}
+            onDownloaded={handleDownload}
+            emptyText={
+              activeView === 'downloads'
+                ? 'No downloaded tracks saved in this library yet. Use the download arrow on a song.'
+                : undefined
             }
           />
 
-        </div>
+        </section>
 
-      </div>
+        <footer className="page-footer">
+          Helusic <span>•</span> Music for every moment
+        </footer>
+
+      </main>
+
+      <Player
+        audioRef={player.audioRef}
+        song={player.currentSong}
+        playing={player.isPlaying}
+        currentTime={player.currentTime}
+        duration={player.duration}
+        volume={player.volume}
+        onVolume={player.setVolume}
+        onToggle={player.togglePlay}
+        onNext={() => player.playNext(songs)}
+        onPrevious={() => player.playPrevious(songs)}
+        onSeek={player.seek}
+        onTime={() =>
+          player.setCurrentTime(
+            player.audioRef.current?.currentTime || 0
+          )
+        }
+        onDuration={() =>
+          player.setDuration(
+            player.audioRef.current?.duration || 0
+          )
+        }
+        onEnded={() => player.playNext(songs)}
+        onError={() => {
+          if (player.audioRef.current?.error) {
+            player.setPlayerError(
+              'Audio could not be loaded. Try another track.'
+            );
+          }
+        }}
+        formatTime={player.formatTime}
+      />
 
     </div>
   );
 }
-
-export default App;

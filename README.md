@@ -1,16 +1,28 @@
-# React + Vite
+# Helusic
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite music player using the JioSaavn-compatible Sumit API endpoint.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Project structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `src/components/` — reusable UI components, each with its own folder and stylesheet
+- `src/hooks/useMusicPlayer.js` — audio playback state and controls
+- `src/services/musicApi.js` — search, song metadata and audio URL helpers
+- `src/utils/storage.js` — localStorage helpers for favorites, recent tracks and download history
 
-## Expanding the Oxlint configuration
+## Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- Search songs and play audio
+- Responsive desktop, tablet and mobile layout with a mobile navigation drawer
+- Playback controls, seek bar and volume
+- Favorites and recently played lists (stored in localStorage)
+- Download quality selector (96/160/320 kbps) using the audio URLs returned by the API
+- Download history list (metadata saved in localStorage; the actual audio file is saved by the browser)
+
+Audio download availability depends on the CDN response, browser behavior, and the rights/terms applicable to each recording. The app does not bypass DRM or access controls.
