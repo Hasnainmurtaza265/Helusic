@@ -26,3 +26,7 @@ npm run dev
 - Download history list (metadata saved in localStorage; the actual audio file is saved by the browser)
 
 Audio download availability depends on the CDN response, browser behavior, and the rights/terms applicable to each recording. The app does not bypass DRM or access controls.
+
+
+## Backend integration notes
+Create a frontend `.env` file containing `VITE_API_URL=http://localhost:4000/api`. This frontend calls `POST /auth/register`, `POST /auth/login`, `GET /ads`, `GET /plans`, and optional `GET /memberships/me` on the backend. Public ad placements are top/header, middle/content, and bottom/footer; when an active ad is absent, the site displays a ‘♫ Space for Ad’ placeholder. Membership plans are fetched from the backend and are not hardcoded. Payment or membership purchase activation is not implemented.
