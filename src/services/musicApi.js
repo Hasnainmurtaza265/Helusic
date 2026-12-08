@@ -1,4 +1,4 @@
-const API_BASE = 'https://saavn.sumit.co/api';
+const API_BASE = 'https://saavn.bycomsolutions.com/api';
 
 export async function searchSongs(query, page = 0, limit = 24) {
   const response = await fetch(`${API_BASE}/search/songs?query=${encodeURIComponent(query)}&page=${page}&limit=${limit}`);
@@ -24,5 +24,11 @@ export function getAudioUrl(song, quality = '320kbps') {
 }
 
 export function normalizeSong(song) {
-  return { ...song, title: song.name || 'Unknown title', primaryArtists: getArtistName(song), imageUrl: getSongImage(song), audioUrl: getAudioUrl(song) };
+  return {
+    ...song,
+    title: song.name || 'Unknown title',
+    primaryArtists: getArtistName(song),
+    imageUrl: getSongImage(song),
+    audioUrl: getAudioUrl(song),
+  };
 }
