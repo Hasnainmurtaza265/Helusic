@@ -2,7 +2,7 @@
  * Helusic music data service using the current saavn.dev documented server.
  * API docs: https://saavn.bycomsolutions.com/docs
  */
-const API_BASE = (import.meta.env.VITE_SAAVN_API_BASE || 'https://saavn.bycomsolutions.com').replace(/\/$/, '');
+const API_BASE = (import.meta.env.VITE_SAAVN_API_BASE || 'https://saavn.bycomsolutions.com/api').replace(/\/$/, '');
 const CACHE_PREFIX = 'helusicSaavnCache:';
 const CACHE_TTL = 3 * 60 * 1000;
 
