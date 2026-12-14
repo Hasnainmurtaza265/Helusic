@@ -2,7 +2,9 @@
  * Helusic music data service using the current saavn.dev documented server.
  * API docs: https://saavn.bycomsolutions.com/docs
  */
-const API_BASE = (import.meta.env.VITE_SAAVN_API_BASE || 'https://saavn.bycomsolutions.com/api').replace(/\/$/, '');
+const configuredMusicBase = import.meta.env.VITE_SAAVN_API_BASE;
+const configuredBackendBase = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+const API_BASE = (configuredMusicBase || `${configuredBackendBase.replace(/\/api\/?$/, '')}/api/music`).replace(/\/$/, '');
 const CACHE_PREFIX = 'helusicSaavnCache:';
 const CACHE_TTL = 3 * 60 * 1000;
 
@@ -61,42 +63,42 @@ export async function searchSongs(query, page = 0, limit = 24) {
   if (!cleanQuery) return [];
   const params = new URLSearchParams({ query: cleanQuery, page: String(page), limit: String(limit) });
   const cacheKey = `search-songs:${params.toString()}`;
-  const json = await requestJson(`/api/search/songs?${params}`, { cacheKey });
+  const json = await requestJson(`/search/songs?${params}`, { cacheKey });
   return resultsFrom(json);
 }
 
 export async function globalSearch(query) {
   const params = new URLSearchParams({ query: String(query || '').trim() });
-  const json = await requestJson(`/api/search?${params}`, { cacheKey: `global-search:${params}` });
+  const json = await requestJson(`/search?${params}`, { cacheKey: `global-search:${params}` });
   return json?.data || {};
 }
 
 export async function searchAlbums(query, page = 0, limit = 10) {
   const params = new URLSearchParams({ query, page: String(page), limit: String(limit) });
-  const json = await requestJson(`/api/search/albums?${params}`, { cacheKey: `search-albums:${params}` });
+  const json = await requestJson(`/search/albums?${params}`, { cacheKey: `search-albums:${params}` });
   return resultsFrom(json);
 }
 
 export async function searchArtists(query, page = 0, limit = 10) {
   const params = new URLSearchParams({ query, page: String(page), limit: String(limit) });
-  const json = await requestJson(`/api/search/artists?${params}`, { cacheKey: `search-artists:${params}` });
+  const json = await requestJson(`/search/artists?${params}`, { cacheKey: `search-artists:${params}` });
   return resultsFrom(json);
 }
 
 export async function searchPlaylists(query, page = 0, limit = 10) {
   const params = new URLSearchParams({ query, page: String(page), limit: String(limit) });
-  const json = await requestJson(`/api/search/playlists?${params}`, { cacheKey: `search-playlists:${params}` });
+  const json = await requestJson(`/search/playlists?${params}`, { cacheKey: `search-playlists:${params}` });
   return resultsFrom(json);
 }
 
 export async function getSongDetails(id) {
-  const json = await requestJson(`/api/songs/${encodeURIComponent(id)}`, { cacheKey: `song:${id}` });
+  const json = await requestJson(`/songs/${encodeURIComponent(id)}`, { cacheKey: `song:${id}` });
   return json?.data?.[0] || json?.data || null;
 }
 
 export async function getSongSuggestions(id, limit = 10) {
   const params = new URLSearchParams({ limit: String(limit) });
-  const json = await requestJson(`/api/songs/${encodeURIComponent(id)}/suggestions?${params}`, { cacheKey: `suggestions:${id}:${limit}` });
+  const json = await requestJson(`/songs/${encodeURIComponent(id)}/suggestions?${params}`, { cacheKey: `suggestions:${id}:${limit}` });
   return resultsFrom(json);
 }
 
