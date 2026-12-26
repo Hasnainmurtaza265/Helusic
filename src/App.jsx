@@ -688,6 +688,15 @@ const [chosenAds, setChosenAds] = useState({});
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  useEffect(() => {
+    const id = player.currentSong?.id;
+    if (!id) return;
+    const nextPath = '/song/' + encodeURIComponent(id);
+    if (window.location.pathname !== nextPath) {
+      window.history.replaceState({}, '', nextPath);
+    }
+  }, [player.currentSong?.id]);
+
   const isPremium = useMemo(
     () => membershipIsPremium(membership),
     [membership]
@@ -1121,6 +1130,7 @@ const [chosenAds, setChosenAds] = useState({});
       <Player
         audioRef={player.audioRef}
         song={player.currentSong}
+        onShare={shareSong}
         playing={player.isPlaying}
         currentTime={player.currentTime}
         duration={player.duration}
