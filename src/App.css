@@ -870,3 +870,73 @@ body { background:#f4f8ff !important; color:#14233b !important; }
 .auth-submit,.plan-card button { background:linear-gradient(135deg,#3b82f6,#1d4ed8) !important;color:#fff !important; }
 .page-footer { color:#6b7d98 !important; }
 .page-footer button { color:#2563eb !important; }
+
+
+/* Helusic 2026 — polished glass, depth and motion system */
+:root{--bg:#f4f7ff;--panel:#fff;--line:#dce6f5;--muted:#64748b;--accent:#3867f5;--accent-light:#78a4ff;--ink:#14233d}
+body{background:radial-gradient(ellipse at 78% 0%,#b8d1ff65,transparent 35%),linear-gradient(140deg,#f7f9ff,#edf3ff 65%,#f9fbff)!important;color:var(--ink)}
+.app-shell{background:transparent!important}
+.sidebar{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(22px);box-shadow:10px 0 50px #31599a0b}
+.brand{letter-spacing:-1.2px}
+.brand-mark{border-radius:12px!important;box-shadow:0 8px 20px #2563eb35!important}
+.nav-item{transition:background .25s,transform .25s,box-shadow .25s!important}
+.nav-item:hover{transform:translateX(4px)}
+.nav-item.active{box-shadow:inset 3px 0 #2563eb,0 6px 18px #2563eb12!important}
+.topbar{position:relative}
+.search-form{background:#ffffffc9!important;border:1px solid #dce6f5!important;border-radius:16px!important;box-shadow:0 12px 35px #244d8b0b;transition:box-shadow .25s,transform .25s}
+.search-form:focus-within{box-shadow:0 0 0 4px #3b82f618,0 16px 36px #244d8b14;transform:translateY(-1px)}
+.search-form button,.account-button:not(.ghost),.refresh-button{background:linear-gradient(135deg,#5c8cff,#2854df)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px #2854df2b}
+.account-button,.refresh-button{transition:transform .2s,box-shadow .2s}
+.account-button:hover,.refresh-button:hover{transform:translateY(-2px);box-shadow:0 12px 25px #2854df35}
+.hero.wellness-hero,.hero{border:1px solid #d6e4ff!important;border-radius:28px!important;background:linear-gradient(118deg,#fff 0%,#edf4ff 52%,#dce9ff 100%)!important;box-shadow:0 22px 60px #294d8712,inset 0 1px #ffffff;overflow:hidden;isolation:isolate;animation:helusic-rise .7s both}
+.hero:before{content:"";position:absolute;inset:-40%;z-index:-1;background:conic-gradient(from 0deg,transparent,#8bb4ff20,transparent 28%,#ffffff80,transparent 52%);animation:helusic-orbit 24s linear infinite}
+.hero:after{content:"";position:absolute;width:340px;height:340px;right:12%;top:-55%;z-index:-1;border-radius:50%;background:radial-gradient(circle,#80aaff38,transparent 68%);filter:blur(8px)}
+.hero h1,.wellness-hero h1{color:#14233d!important;text-shadow:0 5px 25px #315a9b12}
+.hero-copy p,.wellness-hero .hero-copy p{color:#60718c!important}
+.eyebrow,.wellness-hero .eyebrow{color:#3867f5!important}
+.hero-play,.wellness-hero .hero-play{background:linear-gradient(135deg,#5b8cff,#2854df)!important;color:white!important;box-shadow:0 12px 26px #2854df38!important;transition:transform .25s,box-shadow .25s}
+.hero-play:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 34px #2854df4a!important}
+.hero-art{filter:drop-shadow(0 24px 26px #315a9b18)}
+.art-orbit{border-color:#7fa7f65e!important;animation:helusic-orbit 20s linear infinite}
+.orbit-two{animation-direction:reverse}
+.art-disc{background:radial-gradient(circle at 35% 30%,#d9e8ff,#8bb1fa 55%,#4778e7)!important;color:white!important;box-shadow:inset -12px -16px 30px #2450a833,0 18px 55px #3d70d955!important;animation:helusic-float 5s ease-in-out infinite}
+.hero-art img{box-shadow:0 15px 35px #234a8a45!important;border-color:#fff!important}
+.music-section{margin-top:30px}
+.section-heading h2{color:#14233d!important;letter-spacing:-.7px}
+.section-kicker{color:#5477b7!important}
+.songs-grid{gap:17px}
+.song-card{background:rgba(255,255,255,.82)!important;border:1px solid #dce6f5!important;border-radius:20px!important;padding:10px!important;box-shadow:0 8px 24px #294d8709!important;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s!important;animation:helusic-rise .55s both}
+.song-card:hover,.song-card.is-active{transform:translateY(-7px)!important;border-color:#9bbaff!important;box-shadow:0 20px 40px #315a9b1c!important;background:#fff!important}
+.song-cover{border-radius:14px!important;box-shadow:0 8px 22px #244d8b12}
+.song-cover>img{transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .4s!important}
+.song-card:hover .song-cover>img{transform:scale(1.08)!important;filter:saturate(1.12)}
+.cover-play{background:linear-gradient(135deg,#5b8cff,#2854df)!important;color:#fff!important;box-shadow:0 8px 22px #2854df55!important}
+.cover-tools{gap:7px}
+.icon-button{background:#ffffffed!important;color:#2854df!important;border:1px solid #dce6f5!important;box-shadow:0 5px 14px #14233d15;backdrop-filter:blur(8px);transition:transform .2s,background .2s}
+.icon-button:hover{transform:scale(1.08)}
+.song-meta h3{color:#192b49!important}
+.song-meta p{color:#71819a!important}
+.player-bar{background:rgba(255,255,255,.88)!important;border-top:1px solid #dce6f5!important;box-shadow:0 -12px 45px #244d8b13!important;backdrop-filter:blur(24px)!important}
+.player-track>img,.player-placeholder{box-shadow:0 5px 16px #244d8b20}
+.player-main-play{background:linear-gradient(135deg,#5b8cff,#2854df)!important;color:#fff!important;box-shadow:0 7px 18px #2854df35!important}
+.player-controls button{transition:transform .2s,color .2s}
+.player-controls button:hover{transform:scale(1.15);color:#2854df!important}
+.player-progress input,.player-volume input{accent-color:#3867f5!important}
+.player-share-button{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#edf3ff;color:#2854df;border:1px solid #d6e4ff;font-size:1.05rem;display:grid;place-items:center;transition:transform .2s,background .2s}
+.player-share-button:hover{transform:translateY(-2px);background:#dce9ff}
+.player-ad{border-radius:10px;overflow:hidden}
+.ad-slot{border-color:#dce6f5!important;box-shadow:0 8px 25px #244d8b0b}
+.auth-backdrop{background:#14233d55!important;backdrop-filter:blur(14px)!important}
+.auth-modal,.plan-card,.plans-empty,.account-profile-card,.account-details-card{background:#ffffffed!important;border:1px solid #dce6f5!important;box-shadow:0 25px 80px #14233d20!important;color:#14233d!important;backdrop-filter:blur(18px)}
+.auth-modal h2,.membership-head h2,.account-page-header h2{color:#14233d!important}
+.auth-modal input{background:#f6f8ff!important;border:1px solid #dce6f5!important;color:#14233d!important}
+.auth-submit,.plan-card button{background:linear-gradient(135deg,#5b8cff,#2854df)!important;color:#fff!important}
+.account-detail-row{border-color:#e5ecf7!important}
+.page-footer{color:#74839a!important}
+.app-alert{background:#fff5f4!important;color:#b93838!important;border-color:#ffd4d0!important}
+@keyframes helusic-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes helusic-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@keyframes helusic-orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:850px){.sidebar{box-shadow:25px 0 60px #14233d20}.hero:after{right:-12%}}
+@media(max-width:620px){.hero.wellness-hero,.hero{border-radius:21px!important}.songs-grid{gap:11px}.song-card{padding:8px!important}}
