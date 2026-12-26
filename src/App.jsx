@@ -185,9 +185,9 @@ function AuthModal({
               type="password"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              minLength={6}
+              minLength={mode === 'signup' ? 8 : undefined}
               required
-              placeholder="At least 6 characters"
+              placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'}
             />
           </label>
 
@@ -835,7 +835,7 @@ const [chosenAds, setChosenAds] = useState({});
       mode === 'signup'
         ? await platformApi.register(data)
         : await platformApi.login({
-            email: data.email,
+            email: data.email.trim().toLowerCase(),
             password: data.password
           });
 
