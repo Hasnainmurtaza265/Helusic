@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/song/:id", "destination": "/api/song-preview?id=:id" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
