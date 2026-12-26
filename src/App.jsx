@@ -11,6 +11,7 @@ import useMusicPlayer from './hooks/useMusicPlayer';
 
 import {
   searchSongs,
+  getSongDetails,
   normalizeSong
 } from './services/musicApi';
 
@@ -633,7 +634,68 @@ const [chosenAds, setChosenAds] = useState({});
   const [authMode, setAuthMode] = useState('login');
   const [authOpen, setAuthOpen] = useState(false);
 
+
   const player = useMusicPlayer();
+  const [sharedSongLoading, setSharedSongLoading] = useState(false);
+  const [sharedSongError, setSharedSongError] = useState('');
+
+  const shareSong = async song => {
+    const id = song?.id || song?.songId;
+    if (!id) return;
+    const url = window.location.origin + '/song/' + encodeURIComponent(id);
+    const title = song.name || song.title || 'Listen on Helusic';
+    const artist = song.primaryArtists || song.artists?.primary?.map(item => item.name).join(', ') || 'Helusic';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: title + ' - ' + artist, text: 'Listen to this song on Helusic', url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        window.alert('Song link copied!');
+      }
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        try { await navigator.clipboard.writeText(url); window.alert('Song link copied!'); }
+        catch { window.prompt('Copy this song link:', url); }
+      }
+    }
+  };
+
+  useEffect(() => {
+    const loadSharedSong = async id => {
+      if (!id) return;
+      setSharedSongLoading(true);
+      setSharedSongError('');
+      try {
+        const raw = await getSongDetails(id);
+        if (!raw) throw new Error('This song could not be found.');
+        player.playSong(normalizeSong(raw));
+        window.history.replaceState({}, '', '/song/' + encodeURIComponent(id));
+      } catch (error) {
+        setSharedSongError(error.message || 'Unable to load this shared song.');
+      } finally {
+        setSharedSongLoading(false);
+      }
+    };
+    const queryId = new URLSearchParams(window.location.search).get('helusicSong');
+    const pathMatch = window.location.pathname.match(/^\/song\/([^/]+)\/?$/);
+    const id = queryId || (pathMatch ? decodeURIComponent(pathMatch[1]) : null);
+    if (id) loadSharedSong(id);
+    const onPopState = () => {
+      const match = window.location.pathname.match(/^\/song\/([^/]+)\/?$/);
+      if (match) loadSharedSong(decodeURIComponent(match[1]));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const id = player.currentSong?.id;
+    if (!id) return;
+    const nextPath = '/song/' + encodeURIComponent(id);
+    if (window.location.pathname !== nextPath) {
+      window.history.replaceState({}, '', nextPath);
+    }
+  }, [player.currentSong?.id]);
 
   const isPremium = useMemo(
     () => membershipIsPremium(membership),
@@ -982,6 +1044,8 @@ const [chosenAds, setChosenAds] = useState({});
               </div>
             )}
 
+            {sharedSongLoading && <div className="app-alert">Loading shared song…</div>}
+            {sharedSongError && <div className="app-alert">{sharedSongError}</div>}
             <section className="music-section">
               <div className="section-heading">
                 <div>
@@ -1021,9 +1085,11 @@ const [chosenAds, setChosenAds] = useState({});
                 currentSong={player.currentSong}
                 favorites={favorites}
                 onPlay={song => {
+                  window.history.pushState({}, '', '/song/' + encodeURIComponent(song.id));
                   player.playSong(song);
                   setRecent(readStorage('recentlyPlayed'));
                 }}
+                onShare={shareSong}
                 onFavorite={song => {
                   if (!user) { openAuth('login'); return; }
                   toggleFavorite(song);
@@ -1064,6 +1130,7 @@ const [chosenAds, setChosenAds] = useState({});
       <Player
         audioRef={player.audioRef}
         song={player.currentSong}
+        onShare={shareSong}
         playing={player.isPlaying}
         currentTime={player.currentTime}
         duration={player.duration}

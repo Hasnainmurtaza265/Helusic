@@ -22,7 +22,8 @@ export default function Player({
   ad,
   isPremium,
   isLoggedIn,
-  onRequireLogin
+  onRequireLogin,
+  onShare
 }) {
   const adImage =
     ad?.imageUrl || ad?.image || ad?.banner || ad?.creativeUrl;
@@ -58,6 +59,7 @@ export default function Player({
             </span>
           </div>
 
+          {song && <button className="player-share-button" onClick={() => onShare?.(song)} aria-label="Share current song" title="Share song">↗</button>}
           {song && <DownloadButton song={song} compact isLoggedIn={isLoggedIn} onRequireLogin={onRequireLogin} />}
         </div>
 
