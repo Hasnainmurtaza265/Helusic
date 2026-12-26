@@ -22,7 +22,7 @@ body {
   background-attachment: fixed !important;
 }
 body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   opacity: .18;
   background-image: linear-gradient(rgba(97,184,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(97,184,255,.12) 1px, transparent 1px);
   background-size: 54px 54px;
@@ -32,10 +32,11 @@ body::before {
 }
 body::after {
   content: ""; position: fixed; width: 420px; height: 420px; right: -170px; top: 16%;
-  border-radius: 50%; pointer-events: none; z-index: -1;
+  border-radius: 50%; pointer-events: none; z-index: 0;
   background: radial-gradient(circle, rgba(52,207,255,.11), rgba(114,88,255,.045) 42%, transparent 70%);
   filter: blur(12px); animation: hx-ambient-drift 14s ease-in-out infinite alternate;
 }
+#root { position: relative; z-index: 1; }
 .app-shell { background: transparent !important; color: var(--hx-text) !important; }
 .main-content { perspective: 1600px; transform-style: preserve-3d; }
 .sidebar {
