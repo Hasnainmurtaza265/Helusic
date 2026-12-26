@@ -1,2 +1,150 @@
 /* Global reset and viewport sizing. App styling lives in component CSS files. */
 *{box-sizing:border-box}html,body,#root{width:100%;min-height:100%;margin:0}body{min-width:320px}#root{min-height:100vh}img{max-width:100%}button{font:inherit}
+
+
+/* HELUSIC MOTION SYSTEM — layered, music-reactive visual treatment */
+:root {
+  --motion-cyan: #43d9ff;
+  --motion-violet: #9b72ff;
+  --motion-pink: #ff65c8;
+  --motion-glow: 0 0 28px #8b5cf655;
+}
+html { scroll-behavior: smooth; }
+body { isolation: isolate; overflow-x: hidden; }
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(75px);
+  opacity: .22;
+  will-change: transform;
+}
+body::before {
+  width: 38vw; height: 38vw; min-width: 280px; min-height: 280px;
+  top: -18vw; right: -8vw;
+  background: radial-gradient(circle, var(--motion-violet), transparent 68%);
+  animation: heli-aurora-one 17s ease-in-out infinite alternate;
+}
+body::after {
+  width: 34vw; height: 34vw; min-width: 250px; min-height: 250px;
+  left: 10vw; bottom: -20vw;
+  background: radial-gradient(circle, var(--motion-cyan), transparent 68%);
+  animation: heli-aurora-two 21s ease-in-out infinite alternate;
+}
+@keyframes heli-aurora-one {
+  0% { transform: translate3d(0,0,0) scale(.9) rotate(0deg); }
+  100% { transform: translate3d(-12vw,20vh,0) scale(1.25) rotate(35deg); }
+}
+@keyframes heli-aurora-two {
+  0% { transform: translate3d(0,0,0) scale(1) rotate(0deg); }
+  100% { transform: translate3d(15vw,-14vh,0) scale(1.3) rotate(-30deg); }
+}
+@keyframes heli-float { 0%,100% { transform: translateY(0) rotateX(0); } 50% { transform: translateY(-10px) rotateX(2deg); } }
+@keyframes heli-pulse { 0%,100% { box-shadow: 0 0 0 0 #9b72ff00, 0 0 18px #9b72ff25; } 50% { box-shadow: 0 0 0 7px #9b72ff08, 0 0 36px #43d9ff55; } }
+@keyframes heli-shimmer { from { background-position: 180% 0; } to { background-position: -180% 0; } }
+@keyframes heli-equalize { 0%,100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+@keyframes heli-enter { from { opacity: 0; transform: translateY(22px) scale(.985); filter: blur(7px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes heli-orbit { to { transform: rotate(360deg); } }
+@keyframes heli-glow-text { 0%,100% { text-shadow: 0 0 10px #9b72ff22; } 50% { text-shadow: 0 0 24px #43d9ff88, 0 0 42px #9b72ff55; } }
+
+/* Aurora / spotlight hero */
+.hero {
+  isolation: isolate;
+  transform-style: preserve-3d;
+  box-shadow: 0 22px 70px #0004, inset 0 1px #ffffff18;
+  animation: heli-enter .9s cubic-bezier(.2,.75,.25,1) both;
+}
+.hero::before {
+  content: "";
+  position: absolute; inset: -1px; z-index: -1; pointer-events: none;
+  border-radius: inherit; padding: 1px;
+  background: linear-gradient(115deg, #43d9ff88, transparent 28%, #9b72ff88 55%, transparent 78%, #ff65c866);
+  background-size: 220% 100%; animation: heli-shimmer 8s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.hero h1 { animation: heli-glow-text 5s ease-in-out infinite; }
+.hero-art { animation: heli-float 6s ease-in-out infinite; perspective: 800px; }
+.art-orbit { border-style: dashed; animation: heli-orbit 24s linear infinite; }
+.orbit-two { animation-direction: reverse; animation-duration: 18s; }
+.art-disc { animation: heli-pulse 4s ease-in-out infinite; transform: translateZ(28px); }
+
+/* React-Bits-inspired spotlight cards and animated content entrance */
+.songs-grid > * { animation: heli-enter .65s cubic-bezier(.2,.75,.25,1) both; }
+.songs-grid > *:nth-child(2n) { animation-delay: 55ms; }
+.songs-grid > *:nth-child(3n) { animation-delay: 100ms; }
+.song-card {
+  position: relative; isolation: isolate; transform-style: preserve-3d;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, box-shadow .35s;
+}
+.song-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  opacity: 0; pointer-events: none;
+  background: radial-gradient(260px circle at var(--spot-x,50%) var(--spot-y,50%), #43d9ff22, transparent 70%);
+  transition: opacity .3s;
+}
+.song-card:hover {
+  transform: perspective(900px) translateY(-9px) rotateX(2deg) rotateY(-2deg);
+  box-shadow: 0 18px 38px #0005, 0 0 0 1px #43d9ff22;
+}
+.song-card:hover::before { opacity: 1; }
+.song-card.is-active { box-shadow: 0 0 28px #9b72ff22, inset 0 0 25px #9b72ff0b; }
+.song-cover { transform: translateZ(18px); }
+.song-card:hover .song-cover img { transform: scale(1.09); filter: saturate(1.18); }
+.song-card.is-active .song-cover::after {
+  content: "♫"; position: absolute; inset: 0; display: grid; place-items: center;
+  color: white; font-size: 2.4rem; background: #090b1690; backdrop-filter: blur(3px);
+  animation: heli-enter .35s ease both;
+}
+.song-meta h3 { transition: color .25s; }
+.song-card:hover .song-meta h3 { color: var(--motion-cyan); }
+
+/* Navigation, search and membership motion */
+.sidebar { box-shadow: 14px 0 50px #0002; }
+.nav-item { position: relative; overflow: hidden; transition: transform .25s, background .25s, color .25s; }
+.nav-item:hover { transform: translateX(5px); }
+.nav-item::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 25%, #43d9ff18 50%, transparent 75%);
+  transform: translateX(-110%); transition: transform .55s;
+}
+.nav-item:hover::after { transform: translateX(110%); }
+.search-form { transition: box-shadow .3s, border-color .3s, transform .3s; }
+.search-form:focus-within { border-color: #43d9ff88; box-shadow: 0 0 0 4px #43d9ff12, 0 0 28px #43d9ff18; transform: translateY(-1px); }
+.search-form button, .hero-play, .plan-card button, .account-button {
+  position: relative; overflow: hidden; transition: transform .25s, box-shadow .25s, filter .25s;
+}
+.search-form button:hover, .hero-play:hover, .plan-card button:hover, .account-button:hover {
+  transform: translateY(-3px) scale(1.025); filter: brightness(1.12); box-shadow: 0 10px 28px #8b5cf644;
+}
+.search-form button::after, .hero-play::after, .plan-card button::after, .account-button::after {
+  content: ""; position: absolute; inset: -40% auto -40% -45%; width: 35%;
+  transform: rotate(18deg); background: linear-gradient(90deg, transparent, #ffffff55, transparent);
+  transition: left .65s;
+}
+.search-form button:hover::after, .hero-play:hover::after, .plan-card button:hover::after, .account-button:hover::after { left: 120%; }
+.plan-card { transition: transform .35s, box-shadow .35s, border-color .35s; }
+.plan-card:hover { transform: translateY(-8px) rotateX(2deg); box-shadow: 0 22px 45px #0005, var(--motion-glow); border-color: #9b72ff66; }
+
+/* Floating player and animated play state */
+.player-bar { box-shadow: 0 -14px 50px #0005; backdrop-filter: blur(24px) saturate(150%); }
+.player-track > img { transition: transform .4s, box-shadow .4s; }
+.player-bar:has(.player-main-play:not(:disabled)) .player-track > img { animation: heli-pulse 4s ease-in-out infinite; }
+.player-main-play { transition: transform .25s, box-shadow .25s !important; }
+.player-main-play:hover { transform: scale(1.13); box-shadow: 0 0 0 7px #9b72ff20, 0 0 28px #43d9ff66 !important; }
+.player-controls button:not(.player-main-play):hover { color: var(--motion-cyan); transform: scale(1.15); }
+.player-controls button { transition: transform .2s, color .2s; }
+
+/* Animated modal and route/page entrances */
+.auth-backdrop { animation: heli-enter .25s ease both; }
+.auth-modal { animation: heli-enter .45s cubic-bezier(.2,.8,.2,1) both; box-shadow: 0 30px 100px #0009, 0 0 50px #9b72ff18; }
+.membership-page, .account-page, .music-section, .main-content > section { animation: heli-enter .7s cubic-bezier(.2,.75,.25,1) both; }
+.page-footer { animation: heli-enter 1s ease both; }
+
+/* Accessible motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
