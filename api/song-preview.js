@@ -1,4 +1,4 @@
-const API_BASE = (process.env.SAAVN_API_BASE || process.env.VITE_SAAVN_API_BASE || 'https://saavn.bycomsolutions.com').replace(/\\/$/, '');
+const API_BASE = process.env.SAAVN_API_BASE || 'https://saavn.bycomsolutions.com';
 const SITE_URL = 'https://helusic.vercel.app';
 
 function escapeHtml(value = '') {
