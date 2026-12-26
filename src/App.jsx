@@ -677,11 +677,11 @@ const [chosenAds, setChosenAds] = useState({});
       }
     };
     const queryId = new URLSearchParams(window.location.search).get('helusicSong');
-    const pathMatch = window.location.pathname.match(/^\\/song\\/([^/]+)\\/?$/);
+    const pathMatch = window.location.pathname.match(/^\/song\/([^/]+)\/?$/);
     const id = queryId || (pathMatch ? decodeURIComponent(pathMatch[1]) : null);
     if (id) loadSharedSong(id);
     const onPopState = () => {
-      const match = window.location.pathname.match(/^\\/song\\/([^/]+)\\/?$/);
+      const match = window.location.pathname.match(/^\/song\/([^/]+)\/?$/);
       if (match) loadSharedSong(decodeURIComponent(match[1]));
     };
     window.addEventListener('popstate', onPopState);
