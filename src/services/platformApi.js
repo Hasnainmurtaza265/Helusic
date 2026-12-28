@@ -68,7 +68,8 @@ export const platformApi = {
 
   getAds: () => request("/ads"),
   getPlans: () => request("/plans"),
-  getMembership: () => request("/memberships/me"),\n  redeemCode: (code) => request("/memberships/redeem", { method: "POST", body: JSON.stringify({ code }) }),
+  getMembership: () => request("/memberships/me"),
+  redeemCode: (code) => request("/memberships/redeem", { method: "POST", body: JSON.stringify({ code }) }),
 
   logout: () => {
     localStorage.removeItem("helusicToken");
