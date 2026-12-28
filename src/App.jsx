@@ -355,7 +355,7 @@ function MembershipView({
                   {p.durationLabel ||
                     p.duration ||
                     p.interval ||
-                    ''}
+                    (p.durationDays ? `${p.durationDays} days` : '')}
                 </small>
               </div>
 
