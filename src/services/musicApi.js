@@ -21,7 +21,7 @@ function writeCache(key, data) {
   catch { /* Storage can be full/disabled; API still works. */ }
 }
 
-async function requestJson(path, { cacheKey, retries = 2, timeoutMs = 12000 } = {}) {
+async function requestJson(path, { cacheKey, retries = 1, timeoutMs = 9000 } = {}) {
   const cached = cacheKey ? readCache(cacheKey) : null;
   if (cached) return cached;
   let lastError;
@@ -56,7 +56,7 @@ function resultsFrom(json) {
   return json?.data?.results || json?.data?.songs || json?.results || [];
 }
 
-export async function searchSongs(query, page = 0, limit = 24) {
+export async function searchSongs(query, page = 0, limit = 16) {
   const cleanQuery = String(query || '').trim();
   if (!cleanQuery) return [];
   const params = new URLSearchParams({ query: cleanQuery, page: String(page), limit: String(limit) });
