@@ -976,3 +976,12 @@ body{background:radial-gradient(ellipse at 78% 0%,#b8d1ff65,transparent 35%),lin
 @media(max-width:620px) {
  .account-profile-card,.account-details-card,.plan-card:hover { transform:none; }
 }
+
+/* Redeem code form */
+.redeem-form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.redeem-form input{flex:1;min-width:190px;padding:11px 13px;border:1px solid #ffffff20;border-radius:9px;background:#0d0914;color:#fff;outline:none}
+.redeem-form input:focus{border-color:#a66be9}
+.redeem-feedback{margin:12px 0 0!important;font-size:.82rem}
+.redeem-feedback.success{color:#8ee1b4}
+.redeem-feedback.error{color:#ff9cae}
+@media(prefers-reduced-motion:no-preference){.account-button,.song-card,.plan-card{transition:transform .18s ease,filter .18s ease}.account-button:hover{filter:brightness(1.08)}}
