@@ -1050,6 +1050,7 @@ const [chosenAds, setChosenAds] = useState({});
             isPremium={isPremium}
             onLogin={() => openAuth('login')}
             onLogout={logout}
+            onMembershipUpdated={setMembership}
           />
         ) : (
           <>
