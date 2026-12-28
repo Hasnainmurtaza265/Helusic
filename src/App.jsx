@@ -419,8 +419,27 @@ function AccountView({
   membership,
   isPremium,
   onLogin,
-  onLogout
+  onLogout,
+  onMembershipUpdated
 }) {
+  const [redeemInput, setRedeemInput] = useState("");
+  const [redeemBusy, setRedeemBusy] = useState(false);
+  const [redeemMessage, setRedeemMessage] = useState("");
+  const [redeemError, setRedeemError] = useState(false);
+  const submitRedeem = async event => {
+    event.preventDefault();
+    if (!redeemInput.trim() || redeemBusy) return;
+    setRedeemBusy(true); setRedeemMessage(""); setRedeemError(false);
+    try {
+      const result = await platformApi.redeemCode(redeemInput.trim().toUpperCase());
+      const latest = await platformApi.getMembership();
+      onMembershipUpdated?.(latest.membership || latest.data?.membership || latest.data || latest);
+      setRedeemMessage(result.message || "Membership activated successfully.");
+      setRedeemInput("");
+    } catch (error) {
+      setRedeemError(true); setRedeemMessage(error.message || "Unable to redeem this code.");
+    } finally { setRedeemBusy(false); }
+  };
   if (!user) {
     return (
       <section className="account-page">
@@ -544,7 +563,17 @@ function AccountView({
         </div>
       </div>
 
-      <button
+            <div className="account-details-card redeem-card">
+        <h3>Redeem a code</h3>
+        <p>Enter a one-time Helusic code to activate its membership plan.</p>
+        <form className="redeem-form" onSubmit={submitRedeem}>
+          <input value={redeemInput} onChange={event => setRedeemInput(event.target.value.toUpperCase())} placeholder="Enter redeem code" aria-label="Redeem code" maxLength={40} required />
+          <button className="account-button" disabled={redeemBusy}>{redeemBusy ? "Activating…" : "Redeem code"}</button>
+        </form>
+        {redeemMessage && <p className={redeemError ? "redeem-feedback error" : "redeem-feedback success"} role="status">{redeemMessage}</p>}
+      </div>
+
+<button
         className="account-button account-logout"
         onClick={onLogout}
       >
