@@ -432,8 +432,7 @@ function AccountView({
     setRedeemBusy(true); setRedeemMessage(""); setRedeemError(false);
     try {
       const result = await platformApi.redeemCode(redeemInput.trim().toUpperCase());
-      const latest = await platformApi.getMembership();
-      onMembershipUpdated?.(latest.membership || latest.data?.membership || latest.data || latest);
+      onMembershipUpdated?.(result.membership);
       setRedeemMessage(result.message || "Membership activated successfully.");
       setRedeemInput("");
     } catch (error) {
